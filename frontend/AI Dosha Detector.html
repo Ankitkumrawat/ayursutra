@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AyurSutra – AI Dosha Detector</title>
+  <link rel="stylesheet" href="AI Dosha Detector.css">
+</head>
+<body>
+  <div class="container">
+    <h1>🩺 AyurSutra – AI Dosha Detector</h1>
+    <p>Enter your lifestyle & basic health details to analyze your Dosha balance.</p>
+
+    <form id="dosha-form">
+      <label>Preferred Climate:</label>
+      <select id="climate">
+        <option value="cold">Cold</option>
+        <option value="hot">Hot</option>
+        <option value="moderate">Moderate</option>
+      </select>
+
+      <label>Sleep Pattern:</label>
+      <select id="sleep">
+        <option value="light">Light & irregular</option>
+        <option value="deep">Deep & long</option>
+        <option value="moderate">Balanced</option>
+      </select>
+
+      <label>Digestion:</label>
+      <select id="digestion">
+        <option value="fast">Fast metabolism</option>
+        <option value="slow">Slow metabolism</option>
+        <option value="variable">Variable</option>
+      </select>
+
+      <label>Stress Handling:</label>
+      <select id="stress">
+        <option value="anxious">Anxious / restless</option>
+        <option value="angry">Irritable / angry</option>
+        <option value="calm">Calm / steady</option>
+      </select>
+
+      <button type="submit">Analyze Dosha</button>
+    </form>
+
+    <div id="result"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

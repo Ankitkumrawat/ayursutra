@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Patient Profile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #d4fc79, #96e6a1); /* green gradient */
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .profile-container {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 25px;
+      width: 850px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      animation: fadeIn 0.8s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .top-section {
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+    .profile-pic {
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #34d399;
+      margin-right: 20px;
+      transition: transform 0.3s;
+    }
+    .profile-pic:hover {
+      transform: scale(1.05);
+    }
+    .basic-info h2 { margin: 0; color: #059669; }
+    .basic-info p { margin: 4px 0; color: #444; }
+
+    .section {
+      margin-bottom: 20px;
+      background: #f9fdfb;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      transition: transform 0.3s;
+    }
+    .section:hover {
+      transform: translateY(-3px);
+    }
+    .section h3 {
+      color: #2563eb;
+      margin-bottom: 10px;
+      border-left: 5px solid #10b981;
+      padding-left: 8px;
+    }
+    .timeline {
+      border-left: 3px solid #ccc;
+      padding-left: 15px;
+    }
+    .timeline div {
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .timeline div::before {
+      content: "•";
+      color: #10b981;
+      position: absolute;
+      left: -15px;
+      font-size: 20px;
+      top: -2px;
+    }
+
+    button {
+      background: linear-gradient(90deg, #10b981, #2563eb);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-top: 10px;
+      transition: 0.3s;
+    }
+    button:hover { opacity: 0.9; transform: scale(1.02); }
+
+    .edit-form {
+      display: none;
+      margin-top: 20px;
+      animation: fadeIn 0.5s;
+    }
+    .edit-form input, .edit-form textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="profile-container">
+    <!-- Patient Profile -->
+    <div class="top-section">
+      <img id="profilePic" class="profile-pic" src="https://via.placeholder.com/120" alt="Patient Photo">
+      <div class="basic-info">
+        <h2 id="patientName">Ramesh Kumar</h2>
+        <p id="patientAge">Age: 32</p>
+        <p id="patientGender">Gender: Male</p>
+        <p id="patientContact">📱 +91 9876543210</p>
+        <p id="patientAddress">🏠 Jaipur, Rajasthan</p>
+      </div>
+    </div>
+
+    <!-- Medical Info -->
+    <div class="section">
+      <h3>Medical Information</h3>
+      <p><strong>Blood Group:</strong> <span id="patientBlood">O+</span></p>
+      <p><strong>Allergies:</strong> <span id="patientAllergy">Peanuts</span></p>
+      <p><strong>Current Medication:</strong> <span id="patientMeds">Paracetamol</span></p>
+    </div>
+
+    <!-- Medical History -->
+    <div class="section">
+      <h3>Medical History</h3>
+      <div class="timeline" id="medicalHistory">
+        <div>2022 - Typhoid Treatment</div>
+        <div>2023 - Knee Surgery</div>
+        <div>2024 - Routine Checkup</div>
+      </div>
+    </div>
+
+    <button onclick="toggleEdit()">✏️ Edit Profile</button>
+
+    <!-- Edit Form -->
+    <div class="edit-form" id="editForm">
+      <input type="text" id="nameInput" placeholder="Patient Name">
+      <input type="number" id="ageInput" placeholder="Age">
+      <input type="text" id="genderInput" placeholder="Gender">
+      <input type="text" id="contactInput" placeholder="Contact">
+      <input type="text" id="addressInput" placeholder="Address">
+      <input type="text" id="bloodInput" placeholder="Blood Group">
+      <input type="text" id="allergyInput" placeholder="Allergies">
+      <input type="text" id="medsInput" placeholder="Current Medication">
+      <textarea id="historyInput" rows="3" placeholder="Add Medical History (comma separated)"></textarea>
+      
+      <!-- Upload Picture -->
+      <label>Upload Picture:</label>
+      <input type="file" id="picUpload" accept="image/*">
+
+      <button onclick="saveProfile()">💾 Save Profile</button>
+    </div>
+  </div>
+
+  <script>
+    const profilePic=document.getElementById("profilePic");
+    const patientName=document.getElementById("patientName");
+    const patientAge=document.getElementById("patientAge");
+    const patientGender=document.getElementById("patientGender");
+    const patientContact=document.getElementById("patientContact");
+    const patientAddress=document.getElementById("patientAddress");
+    const patientBlood=document.getElementById("patientBlood");
+    const patientAllergy=document.getElementById("patientAllergy");
+    const patientMeds=document.getElementById("patientMeds");
+    const medicalHistory=document.getElementById("medicalHistory");
+
+    const editForm=document.getElementById("editForm");
+    const nameInput=document.getElementById("nameInput");
+    const ageInput=document.getElementById("ageInput");
+    const genderInput=document.getElementById("genderInput");
+    const contactInput=document.getElementById("contactInput");
+    const addressInput=document.getElementById("addressInput");
+    const bloodInput=document.getElementById("bloodInput");
+    const allergyInput=document.getElementById("allergyInput");
+    const medsInput=document.getElementById("medsInput");
+    const historyInput=document.getElementById("historyInput");
+    const picUpload=document.getElementById("picUpload");
+
+    // Load from localStorage
+    window.onload=function(){
+      const data=JSON.parse(localStorage.getItem("patientProfile"));
+      if(data){
+        patientName.textContent=data.name;
+        patientAge.textContent="Age: "+data.age;
+        patientGender.textContent="Gender: "+data.gender;
+        patientContact.textContent=data.contact;
+        patientAddress.textContent=data.address;
+        patientBlood.textContent=data.blood;
+        patientAllergy.textContent=data.allergy;
+        patientMeds.textContent=data.meds;
+        profilePic.src=data.pic || "https://via.placeholder.com/120";
+        renderHistory(data.history);
+      }
+    };
+
+    function renderHistory(history){
+      medicalHistory.innerHTML="";
+      history.forEach(h=>{
+        const div=document.createElement("div");
+        div.textContent=h;
+        medicalHistory.appendChild(div);
+      });
+    }
+
+    function toggleEdit(){
+      editForm.style.display=(editForm.style.display==="block")?"none":"block";
+      nameInput.value=patientName.textContent;
+      ageInput.value=patientAge.textContent.replace("Age: ","");
+      genderInput.value=patientGender.textContent.replace("Gender: ","");
+      contactInput.value=patientContact.textContent;
+      addressInput.value=patientAddress.textContent;
+      bloodInput.value=patientBlood.textContent;
+      allergyInput.value=patientAllergy.textContent;
+      medsInput.value=patientMeds.textContent;
+      historyInput.value=[...medicalHistory.children].map(d=>d.textContent).join(", ");
+    }
+
+    function saveProfile(){
+      let picData=profilePic.src;
+      if(picUpload.files[0]){
+        const reader=new FileReader();
+        reader.onload=function(e){
+          picData=e.target.result;
+          updateData(picData);
+        };
+        reader.readAsDataURL(picUpload.files[0]);
+      } else {
+        updateData(picData);
+      }
+    }
+
+    function updateData(picData){
+      const newData={
+        name:nameInput.value,
+        age:ageInput.value,
+        gender:genderInput.value,
+        contact:contactInput.value,
+        address:addressInput.value,
+        blood:bloodInput.value,
+        allergy:allergyInput.value,
+        meds:medsInput.value,
+        history:historyInput.value.split(",").map(h=>h.trim()),
+        pic:picData
+      };
+      patientName.textContent=newData.name;
+      patientAge.textContent="Age: "+newData.age;
+      patientGender.textContent="Gender: "+newData.gender;
+      patientContact.textContent=newData.contact;
+      patientAddress.textContent=newData.address;
+      patientBlood.textContent=newData.blood;
+      patientAllergy.textContent=newData.allergy;
+      patientMeds.textContent=newData.meds;
+      profilePic.src=newData.pic;
+      renderHistory(newData.history);
+      localStorage.setItem("patientProfile",JSON.stringify(newData));
+      editForm.style.display="none";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="hi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AyurSutra — Panchakarma Demo</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- TOPBAR -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <button id="menuToggle" class="icon-btn" aria-label="Toggle menu">☰</button>
+            <div class="brand">
+                <div class="logo">🌿</div>
+                <div class="brand-text">
+                    <div class="brand-title">AyurSutra</div>
+                    <div class="brand-sub">Panchakarma Platform (Demo)</div>
+                </div>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div class="search">
+                <input id="globalSearch" placeholder="Search features, patients..." />
+            </div>
+            <button id="notifBtn" class="icon-btn" title="Notifications">🔔</button>
+            <button id="profileBtn" class="pill"> ▾ <a href="profile.html">Demo User ▾</a> </button>
+        </div>
+    </header>
+
+    <!-- MAIN LAYOUT -->
+    <div class="layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <nav>
+               <ul id="navList">
+  <li data-view="home" class="active">Home</li>
+  <li data-view="features">Features</li>
+  <li data-view="patient">Patient Dashboard</li>
+  <li data-view="therapy">Therapy Scheduling</li>
+  <li data-view="calendar">Calendar</li>
+  <li data-view="progress">Progress Charts</li>
+  <li data-view="community">Community</li>
+  <li data-view="clinic">Clinic Dashboard</li>
+  <li data-view="marketplace">Marketplace</li>
+  
+  <li><a href="about.html">About</a></li>
+</ul>
+            </nav>
+            <div class="sidebar-foot">
+                <small>Offline-first • Demo data</small>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main">
+            <!-- HOME PANEL -->
+            <section id="home" class="panel active">
+                <div class="panel-grid">
+                    <div class="card hero">
+                        <h1>Welcome to AyurSutra</h1>
+                        <p class="muted">A Panchakarma patient management & therapy scheduling demo — AI, IoT, blockchain ideas included. Built for hackathon presentation.</p>
+                        <div class="hero-actions">
+                            <button class="btn primary" data-target="therapy">Book Therapy</button>
+                            <button class="btn" data-target="features">Explore Features</button>
+                        </div>
+                    </div>
+                    <div class="card stats">
+                        <div class="stat">
+                            <div class="stat-num" id="statPatients">—</div>
+                            <div class="stat-label">Patients (demo)</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-num" id="statBookings">—</div>
+                            <div class="stat-label">Upcoming Sessions</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-num" id="statClinics">—</div>
+                            <div class="stat-label">Clinics</div>
+                        </div>
+                    </div>
+                </div>
+                 <div class="card full">
+                    <h3>Highlights & Roadmap</h3>
+                    <ul class="points">
+  <li><a href="ai_asistence.html">AI Vaidya assistant (chat/voice) — placeholder demo</a></li>
+  <li> <a href="AI Dosha Detector.html">AI Dosha Detector — pulse + lifestyle input</a> </li>
+  <li> <a href="record.html">Blockchain records — immutable demo timeline</a> </li>
+  <li> <a href="offline.html">Offline-first sync, multilingual support & low-bandwidth video</a> </li>
+</ul>
+
+                </div>
+            </section>
+
+            <!-- FEATURES PANEL -->
+            <section id="features" class="panel">
+                <h2> Features</h2>
+                <div class="features-grid" id="featuresGrid">
+                    <!-- feature cards populated in JS -->
+                </div>
+            </section>
+
+            <!-- PATIENT DASHBOARD PANEL -->
+            <section id="patient" class="panel">
+                <h2>Patient Dashboard (Demo)</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Upcoming Sessions</h3>
+                        <ul id="upcomingList" class="simple-list"></ul>
+                    </div>
+                    <div class="card">
+                        <h3>Dosha Snapshot</h3>
+                        <div id="doshaChart" class="dosha-chart">
+                            <div class="dosha vata">Vata <span id="vataVal">30%</span></div>
+                            <div class="dosha pitta">Pitta <span id="pittaVal">40%</span></div>
+                            <div class="dosha kapha">Kapha <span id="kaphaVal">30%</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card mt">
+                    <h3>Reports & History</h3>
+                    <ul id="reportsList" class="simple-list"></ul>
+                </div>
+            </section>
+
+            <!-- THERAPY SCHEDULING PANEL -->
+            <section id="therapy" class="panel">
+                <h2>Therapy Scheduling</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Book a Therapy</h3>
+                        <form id="bookingForm" class="form">
+                            <label>Therapy
+                                <select id="therapyType"></select>
+                            </label>
+                            <label>Date <input id="bDate" type="date" required></label>
+                            <label>Time <input id="bTime" type="time" required></label>
+                            <label>Clinic
+                                <select id="clinicSelect"></select>
+                            </label>
+                            <div class="row gap">
+                                <button class="btn primary" type="submit">Book</button>
+                                <button class="btn" type="button" id="clearBookings">Clear</button>
+                            </div>
+                            <div id="bookingMsg" class="muted small mt"></div>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h3>Your Bookings</h3>
+                        <ul id="bookedList" class="simple-list"></ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CALENDAR PANEL -->
+            <section id="calendar" class="panel">
+                <h2>Calendar</h2>
+                 <div class="card">
+                    <div class="calendar-controls">
+                        <button class="btn" id="prevM">&lt;</button>
+                        <div id="monthLabel" class="muted"></div>
+                        <button class="btn" id="nextM">&gt;</button>
+                    </div>
+                    <div id="calendarGrid" class="calendar-grid"></div>
+                </div>
+            </section>
+
+            <!-- PROGRESS CHARTS PANEL -->
+            <section id="progress" class="panel">
+                <h2>Therapy Progress</h2>
+                <div class="card">
+                    <canvas id="progressCanvas" width="820" height="260"></canvas>
+                </div>
+            </section>
+
+            <!-- COMMUNITY PANEL -->
+            <section id="community" class="panel">
+                <h2>Community Healing Circles</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <textarea id="postText" rows="3" placeholder="Share a tip or ask a question..."></textarea>
+                        <div class="row gap mt"><button class="btn primary" id="postBtn">Post</button></div>
+                        <ul id="feed" class="simple-list mt"></ul>
+                    </div>
+                    <div class="card">
+                        <h3>Upcoming Events</h3>
+                        <ul id="eventsList" class="simple-list"></ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CLINIC DASHBOARD PANEL -->
+            <section id="clinic" class="panel">
+                <h2>Clinic / Hospital Dashboard</h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <h3>Today's Appointments</h3>
+                        <ul id="clinicAppts" class="simple-list"></ul>
+                    </div>
+                    <div class="card">
+                        <h3>Inventory Alerts</h3>
+                        <ul id="inventoryList" class="simple-list"></ul>
+                    </div>
+                    <div class="card">
+                        <h3>Rooms Utilization</h3>
+                        <p class="muted">Room A: 68% • Room B: 42% • Room C: 30%</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MARKETPLACE PANEL -->
+            <section id="marketplace" class="panel">
+                <h2>Marketplace</h2>
+                <div class="features-grid" id="marketGrid"></div>
+            </section>
+
+            <!-- ABOUT PANEL -->
+            <section id="about" class="panel">
+                 <div class="card">
+                    <h2>About AyurSutra</h2>
+                    <p class="muted">Demo frontend built for hackathon — prototype only. Backend, security (HIPAA-like) and production readiness required for real use.</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer muted">© 2025 AyurSutra — Demo • Built for TitanX Team</footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+

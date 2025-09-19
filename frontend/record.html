@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AyurSutra – Blockchain Records Demo</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg,#a1c4fd,#c2e9fb);
+      color: #222;
+    }
+    header {
+      text-align: center;
+      padding: 40px 20px;
+      background: #2563eb;
+      color: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    header h1 {margin: 0;font-size: 32px;}
+    header p {margin: 8px 0 0;font-size: 16px;opacity: 0.9;}
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      max-width: 1100px;
+      margin: auto;
+      padding: 30px 20px;
+    }
+
+    .card {
+      flex: 1;
+      min-width: 300px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+      padding: 20px;
+    }
+    h2 {
+      margin-top: 0;
+      color: #2563eb;
+      font-size: 22px;
+      border-bottom: 2px solid #2563eb;
+      padding-bottom: 6px;
+    }
+    label {font-weight:600;font-size:14px;margin-top:10px;display:block;}
+    textarea,input {
+      width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;
+      font-size:14px;margin-top:6px;
+    }
+    textarea{resize:vertical;min-height:80px;}
+    button {
+      background:#2563eb;color:white;border:0;border-radius:8px;
+      padding:10px 14px;margin:6px 4px 0 0;cursor:pointer;
+      transition:.2s;font-weight:600;
+    }
+    button:hover {background:#1d4ed8;}
+    button.ghost{background:transparent;border:1px solid #2563eb;color:#2563eb;}
+    button.ghost:hover{background:#2563eb;color:white;}
+
+    /* Timeline */
+    .timeline{position:relative;padding-left:30px;}
+    .timeline::before{
+      content:"";position:absolute;left:14px;top:0;bottom:0;width:3px;
+      background:#d1d5db;
+    }
+    .block {
+      position:relative;
+      margin-bottom:20px;
+      padding:14px;
+      border-radius:10px;
+      background:#f9fafb;
+      transition:.3s;
+      border-left:6px solid #2563eb;
+    }
+    .block:hover{transform:translateX(4px);box-shadow:0 4px 12px rgba(0,0,0,0.1);}
+    .block::before{
+      content:"";position:absolute;left:-22px;top:18px;width:12px;height:12px;
+      background:#2563eb;border-radius:50%;
+    }
+    .block.bad{border-left-color:#dc2626;}
+    .meta{font-size:12px;color:#555;margin-bottom:6px;}
+    .hash{font-size:11px;color:#444;word-break:break-all;margin-top:4px;}
+
+    footer{
+      text-align:center;
+      font-size:13px;
+      color:#333;
+      background:#f3f4f6;
+      padding:16px;
+      margin-top:20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AyurSutra – Blockchain Records</h1>
+    <p>Immutable Demo Timeline for Panchakarma Patient Records</p>
+  </header>
+
+  <div class="container">
+    <!-- Left Card -->
+    <div class="card">
+      <h2>Controls</h2>
+      <label>New Record</label>
+      <textarea id="dataInput">Initial Panchakarma Session</textarea>
+      <div>
+        <button id="addBtn">Add Record</button>
+        <button id="verifyBtn" class="ghost">Verify Chain</button>
+      </div>
+      <div>
+        <button id="exportBtn" class="ghost">Export JSON</button>
+        <button id="importBtn" class="ghost">Import JSON</button>
+      </div>
+      <p id="statusText" style="margin-top:15px;font-weight:600;color:#16a34a">
+        ✅ Chain OK
+      </p>
+    </div>
+
+    <!-- Right Card -->
+    <div class="card">
+      <h2>Blockchain Timeline</h2>
+      <div id="chain" class="timeline"></div>
+    </div>
+  </div>
+
+  <footer>
+    AyurSutra Blockchain Records Demo — For Educational Purpose Only
+  </footer>
+
+  <script>
+    const chainEl=document.getElementById("chain");
+    const statusText=document.getElementById("statusText");
+    let chain=[];
+
+    const buf2hex=b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("");
+    async function sha256(str){const b=new TextEncoder().encode(str);return buf2hex(await crypto.subtle.digest("SHA-256",b));}
+
+    async function createGenesis(){
+      const data="Genesis Block";
+      const ts=new Date().toISOString();
+      const prev="0".repeat(64);
+      const hash=await sha256("0"+ts+data+prev);
+      return {index:0,timestamp:ts,data,prevHash:prev,hash};
+    }
+
+    async function addBlock(data){
+      const prev=chain[chain.length-1];
+      const i=prev?prev.index+1:0;
+      const ts=new Date().toISOString();
+      const prevHash=prev?prev.hash:"0".repeat(64);
+      const hash=await sha256(i+ts+data+prevHash);
+      chain.push({index:i,timestamp:ts,data,prevHash,hash});
+      render();
+    }
+
+    function render(){
+      chainEl.innerHTML="";
+      chain.forEach(b=>{
+        const el=document.createElement("div");
+        el.className="block";
+        el.innerHTML=`
+          <div class="meta">Block #${b.index} — ${new Date(b.timestamp).toLocaleString()}</div>
+          <div><strong>Data:</strong> ${b.data}</div>
+          <div class="hash"><strong>Prev:</strong> ${b.prevHash}</div>
+          <div class="hash"><strong>Hash:</strong> ${b.hash}</div>
+          <div style="margin-top:6px;">
+            <button style="font-size:12px;padding:4px 8px;" onclick="tamper(${b.index})">Tamper</button>
+          </div>`;
+        chainEl.appendChild(el);
+      });
+    }
+
+    function tamper(i){
+      const b=chain.find(x=>x.index===i);
+      const d=prompt("Edit block data:",b.data);
+      if(d!==null){b.data=d;render();}
+    }
+
+    async function verify(){
+      let ok=true;
+      for(let i=0;i<chain.length;i++){
+        const b=chain[i];
+        const calc=await sha256(b.index+b.timestamp+b.data+b.prevHash);
+        const el=chainEl.children[i];
+        if(calc!==b.hash || (i>0 && b.prevHash!==chain[i-1].hash)){
+          el.classList.add("bad");ok=false;
+        }
+      }
+      statusText.textContent=ok?"✅ Chain OK":"❌ Chain Tampered!";
+      statusText.style.color=ok?"#16a34a":"#dc2626";
+    }
+
+    document.getElementById("addBtn").onclick=()=>{if(dataInput.value.trim())addBlock(dataInput.value.trim());};
+    document.getElementById("verifyBtn").onclick=verify;
+    document.getElementById("exportBtn").onclick=()=>{
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(chain,null,2)],{type:"application/json"}));
+      a.download="chain.json";a.click();
+    };
+    document.getElementById("importBtn").onclick=()=>{
+      const txt=prompt("Paste JSON chain:");
+      if(txt){try{chain=JSON.parse(txt);render();}catch{alert("Invalid JSON")}}
+    };
+
+    (async()=>{chain=[await createGenesis()];await addBlock("Patient A — Panchakarma: Vamana");await addBlock("Patient B — Abhyanga");})();
+  </script>
+</body>
+</html>

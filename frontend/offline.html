@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AyurSutra — Offline • Multilingual • Low-Bandwidth Demo</title>
+  <style>
+    :root{
+      --primary:#2563eb; --accent:#3b82f6; --ok:#16a34a; --bad:#dc2626;
+      --card:#ffffff;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;
+      background: linear-gradient(135deg,#e6f4ff,#fdf7e6);
+      color:#0b2b20;
+    }
+    header{
+      background:var(--primary); color:white; padding:20px; text-align:center;
+      box-shadow:0 4px 18px rgba(0,0,0,0.12);
+    }
+    header .top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px}
+    header h1{margin:0;font-size:20px}
+    main{max-width:1100px;margin:18px auto;padding:12px;display:grid;grid-template-columns:1fr 420px;gap:18px}
+    @media(max-width:920px){main{grid-template-columns:1fr}}
+
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 8px 30px rgba(11,43,32,0.06)}
+    .card h2{margin:0 0 8px;color:var(--primary)}
+    label{display:block;font-weight:600;margin-top:8px}
+    textarea,input{width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef0;margin-top:8px;font-size:14px}
+    button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;margin-right:6px;font-weight:700}
+    button.ghost{background:transparent;color:var(--accent);border:1px solid rgba(59,130,246,0.18);font-weight:600}
+    .status{margin-top:12px;font-weight:700}
+    .notes-list{margin-top:10px;max-height:240px;overflow:auto;border-radius:8px;padding:8px;background:#fbfffb;border:1px solid #f0f8f3}
+    .note-item{padding:8px;border-bottom:1px dashed #e6f1ec;font-size:14px}
+    .small{font-size:13px;color:#556b63}
+
+    /* Video area */
+    .video-wrapper{display:flex;flex-direction:column;gap:10px}
+    video{width:100%;border-radius:10px;background:#000}
+    .video-controls{display:flex;gap:8px;flex-wrap:wrap}
+    footer{text-align:center;padding:14px;color:#27423a;margin-top:18px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div>
+        <h1 id="siteTitle">AyurSutra Demo</h1>
+        <div class="small" id="siteTag">Offline • Multilingual • Low-bandwidth</div>
+      </div>
+      <div>
+        <label for="langSelect" class="small" style="margin-bottom:6px;color:rgba(255,255,255,0.9)">Language</label>
+        <select id="langSelect" aria-label="Select language" style="padding:8px;border-radius:8px;border:0">
+          <option value="en">English</option>
+          <option value="hi">हिंदी</option>
+          <option value="mr">मराठी</option>
+          <option value="ta">தமிழ்</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT: Notes (offline-first) -->
+    <section class="card" aria-labelledby="offlineTitle">
+      <h2 id="offlineTitle">Offline-first Notes</h2>
+      <p class="small" id="offlineSubtitle">Save patient notes locally — they persist offline and show sync status.</p>
+
+      <label for="noteInput" id="noteLabel">Write a note</label>
+      <textarea id="noteInput" placeholder="Type patient note or therapy details..."></textarea>
+
+      <div style="margin-top:10px">
+        <button id="saveBtn">Save Note</button>
+        <button id="exportNotes" class="ghost">Export Notes</button>
+        <button id="importNotes" class="ghost">Import Notes</button>
+      </div>
+
+      <div id="syncStatus" class="status" style="color:var(--ok)">● All data synced (local)</div>
+
+      <div class="notes-list" id="notesList" aria-live="polite"></div>
+    </section>
+
+    <!-- RIGHT: Video & Utilities -->
+    <aside class="card" aria-labelledby="videoTitle">
+      <h2 id="videoTitle">Low-Bandwidth Video</h2>
+      <p class="small" id="videoSubtitle">Default low quality for poor connections — switch to HD if available.</p>
+
+      <div class="video-wrapper">
+        <video id="demoVideo" controls preload="metadata">
+          <source id="videoSource" src="https://samplelib.com/lib/preview/mp4/sample-5s.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+
+        <div class="video-controls" role="toolbar" aria-label="Video quality controls">
+          <button id="lowQualityBtn">Low Quality</button>
+          <button id="highQualityBtn">HD Quality</button>
+          <button id="toggleAutoplay" class="ghost">Toggle Autoplay: Off</button>
+        </div>
+
+        <hr />
+
+        <h3 style="margin:0 0 6px 0;color:var(--primary)">Debug & Sync</h3>
+        <p class="small">Open developer console (F12) to see logs. If you want remote-sync demo later, I can add a tiny server endpoint.</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <small>AyurSutra — Demo. No patient data is sent anywhere. Works offline using localStorage.</small>
+  </footer>
+
+  <script>
+    // Wrap everything to avoid global leaks and ensure DOM ready
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        // --- Translations / UI text ---
+        const translations = {
+          en: { siteTitle: "AyurSutra Demo", offlineTitle: "Offline-first Notes", noteLabel: "Write a note", videoTitle: "Low-Bandwidth Video", syncAll: "● All data synced (local)", syncOffline: "⚠️ Offline — will sync when online", lowBtn: "Low Quality", highBtn: "HD Quality", toggleAutoplayOff: "Toggle Autoplay: Off", toggleAutoplayOn: "Toggle Autoplay: On" },
+          hi: { siteTitle: "आयुरसूत्र डेमो", offlineTitle: "ऑफ़लाइन नोट्स", noteLabel: "एक नोट लिखें", videoTitle: "कम-बैंडविड्थ वीडियो", syncAll: "● सभी डेटा लोकल में सिंक है", syncOffline: "⚠️ ऑफ़लाइन — ऑनलाइन होने पर सिंक होगा", lowBtn: "कम क्वालिटी", highBtn: "HD क्वालिटी", toggleAutoplayOff: "ऑटोप्ले चालू/बंद: बंद", toggleAutoplayOn: "ऑटोप्ले चालू/बंद: चालू" },
+          mr: { siteTitle: "आयुरसूत्र डेमो", offlineTitle: "ऑफलाइन नोंदी", noteLabel: "नोट लिहा", videoTitle: "कमी-बँडविड्थ व्हिडिओ", syncAll: "● सर्व माहिती लोकली सिंक आहे", syncOffline: "⚠️ ऑफलाइन — ऑनलाइन झाल्यावर सिंक होईल", lowBtn: "कमी क्वालिटी", highBtn: "HD क्वालिटी", toggleAutoplayOff: "ऑटोप्ले: बंद", toggleAutoplayOn: "ऑटोप्ले: चालू" },
+          ta: { siteTitle: "ஆயுர்சூத்திரா டெமோ", offlineTitle: "ஆஃப்லைன் குறிப்புகள்", noteLabel: "ஒரு குறிப்பை எழுதவும்", videoTitle: "குறைந்த பாண்ட் வீடியோ", syncAll: "● அனைத்து தரவுகளும் உள்ளகமாக ஒத்திசைக்கப்பட்டது", syncOffline: "⚠️ ஆஃப்லைன் — ஆன்லைனாக இருந்தால் ஒத்திசைவு செய்யப்படும்", lowBtn: "குறைந்த தரம்", highBtn: "HD தரம்", toggleAutoplayOff: "ஆட்டோப்ளே: படிக்காமல்", toggleAutoplayOn: "ஆட்டோப்ளே: ஆன்" }
+        };
+
+        const langSelect = document.getElementById('langSelect');
+        const siteTitle = document.getElementById('siteTitle');
+        const offlineTitle = document.getElementById('offlineTitle');
+        const noteLabel = document.getElementById('noteLabel');
+        const videoTitle = document.getElementById('videoTitle');
+        const syncStatus = document.getElementById('syncStatus');
+        const lowQualityBtn = document.getElementById('lowQualityBtn');
+        const highQualityBtn = document.getElementById('highQualityBtn');
+        const toggleAutoplayBtn = document.getElementById('toggleAutoplay');
+
+        function applyLang(lang) {
+          const t = translations[lang] || translations.en;
+          siteTitle.textContent = t.siteTitle;
+          offlineTitle.textContent = t.offlineTitle;
+          noteLabel.textContent = t.noteLabel;
+          videoTitle.textContent = t.videoTitle;
+          syncStatus.textContent = t.syncAll;
+          lowQualityBtn.textContent = t.lowBtn;
+          highQualityBtn.textContent = t.highBtn;
+          toggleAutoplayBtn.textContent = t.toggleAutoplayOff;
+        }
+        // initial language
+        applyLang(langSelect.value || 'en');
+        langSelect.addEventListener('change', () => applyLang(langSelect.value));
+
+        // --- Offline-first notes logic ---
+        const noteInput = document.getElementById('noteInput');
+        const saveBtn = document.getElementById('saveBtn') || (() => {
+          // create fallback if missing (button id present as saveBtn)
+          const b = document.createElement('button');
+          b.id = 'saveBtn';
+          b.textContent = 'Save Note';
+          return b;
+        })();
+        // If our saveBtn reference above returned a new element, ensure it's appended:
+        if (!document.getElementById('saveBtn')) {
+          const container = document.querySelector('.card');
+          if (container) container.querySelector('div').prepend(saveBtn);
+        } else {
+          // real DOM button exists
+        }
+        // Actually get real button now
+        const realSaveBtn = document.getElementById('saveBtn');
+
+        const exportBtn = document.getElementById('exportNotes');
+        const importBtn = document.getElementById('importNotes');
+        const notesList = document.getElementById('notesList');
+
+        // load notes safely
+        let notes = [];
+        try {
+          const raw = localStorage.getItem('ayursutra_notes');
+          notes = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(notes)) notes = [];
+        } catch (err) {
+          console.warn('Could not parse notes from localStorage, resetting.', err);
+          notes = [];
+          localStorage.removeItem('ayursutra_notes');
+        }
+
+        function saveNotesToLocal() {
+          try {
+            localStorage.setItem('ayursutra_notes', JSON.stringify(notes));
+          } catch (err) {
+            console.error('Saving notes failed', err);
+            alert('Saving failed: ' + (err.message || err));
+          }
+        }
+
+        function renderNotes() {
+          notesList.innerHTML = '';
+          if (!notes.length) {
+            notesList.innerHTML = '<div class="note-item small">No notes yet.</div>';
+            return;
+          }
+          notes.slice().reverse().forEach(n => {
+            const d = document.createElement('div');
+            d.className = 'note-item';
+            d.textContent = `${new Date(n.ts).toLocaleString()}: ${n.text}`;
+            notesList.appendChild(d);
+          });
+        }
+
+        // sync status
+        function updateSyncUI() {
+          if (navigator.onLine) {
+            syncStatus.style.color = 'var(--ok)';
+            syncStatus.textContent = (translations[langSelect.value] || translations.en).syncAll;
+            console.log('[Sync] Online — notes local only (demo). Count:', notes.length);
+            // PLACEHOLDER: implement remote sync here if you have a server endpoint
+          } else {
+            syncStatus.style.color = 'var(--bad)';
+            syncStatus.textContent = (translations[langSelect.value] || translations.en).syncOffline;
+            console.log('[Sync] Offline — will sync when online. Count:', notes.length);
+          }
+        }
+
+        // event listeners
+        realSaveBtn.addEventListener('click', () => {
+          try {
+            const txt = noteInput.value.trim();
+            if (!txt) return alert('Enter a note first');
+            const entry = { text: txt, ts: new Date().toISOString(), id: Date.now() + Math.floor(Math.random()*999) };
+            notes.push(entry);
+            saveNotesToLocal();
+            renderNotes();
+            noteInput.value = '';
+            updateSyncUI();
+            console.log('[Notes] saved', entry);
+          } catch (err) {
+            console.error(err);
+            alert('Save failed: ' + (err.message || err));
+          }
+        });
+
+        exportBtn.addEventListener('click', () => {
+          try {
+            const blob = new Blob([JSON.stringify(notes, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'ayursutra_notes.json';
+            a.click();
+            URL.revokeObjectURL(a.href);
+          } catch (err) { console.error(err); alert('Export failed: ' + err.message); }
+        });
+
+        importBtn.addEventListener('click', () => {
+          const txt = prompt('Paste notes JSON array here:');
+          if (!txt) return;
+          try {
+            const parsed = JSON.parse(txt);
+            if (!Array.isArray(parsed)) throw new Error('Expected JSON array');
+            notes = parsed;
+            saveNotesToLocal();
+            renderNotes();
+            updateSyncUI();
+            alert('Imported ' + parsed.length + ' notes');
+          } catch (err) {
+            console.error(err);
+            alert('Import failed: ' + (err.message || err));
+          }
+        });
+
+        window.addEventListener('online', updateSyncUI);
+        window.addEventListener('offline', updateSyncUI);
+
+        // Initial render
+        renderNotes();
+        updateSyncUI();
+
+        // --- Video quality handling ---
+        const demoVideo = document.getElementById('demoVideo');
+        const videoSource = document.getElementById('videoSource');
+        const lowUrl = 'https://samplelib.com/lib/preview/mp4/sample-5s.mp4';   // small sample
+        const highUrl = 'https://samplelib.com/lib/preview/mp4/sample-10s.mp4'; // larger sample
+        let autoplayEnabled = false;
+
+        function setVideoQuality(mode='low') {
+          try {
+            const newSrc = (mode === 'high') ? highUrl : lowUrl;
+            // if same source, just play
+            if (videoSource.src && videoSource.src.indexOf(newSrc) !== -1) {
+              demoVideo.play().catch(e => console.warn('Play prevented', e));
+              return;
+            }
+            videoSource.src = newSrc;
+            // reload and try play (catch promise rejection)
+            demoVideo.load();
+            demoVideo.play().catch(e => {
+              console.warn('Video autoplay/play error (ok):', e);
+              // some browsers block autoplay without user gesture; no crash
+            });
+            console.log('[Video] switched to', mode, newSrc);
+          } catch (err) {
+            console.error('setVideoQuality error', err);
+            alert('Video change failed: ' + (err.message || err));
+          }
+        }
+
+        document.getElementById('lowQualityBtn').addEventListener('click', () => setVideoQuality('low'));
+        document.getElementById('highQualityBtn').addEventListener('click', () => setVideoQuality('high'));
+        toggleAutoplayBtn.addEventListener('click', () => {
+          autoplayEnabled = !autoplayEnabled;
+          toggleAutoplayBtn.textContent = autoplayEnabled ? (translations[langSelect.value]||translations.en).toggleAutoplayOn : (translations[langSelect.value]||translations.en).toggleAutoplayOff;
+          demoVideo.autoplay = autoplayEnabled;
+        });
+
+        // Safety: if browser blocks video or samplelib unreachable, show friendly console info
+        demoVideo.addEventListener('error', (ev) => {
+          console.warn('Video error event:', ev);
+        });
+
+        // done
+        console.log('AyurSutra demo initialized');
+      } catch (fatal) {
+        console.error('Initialization failed:', fatal);
+        alert('Initialization error: ' + (fatal.message || fatal));
+      }
+    });
+  </script>
+</body>
+</html>

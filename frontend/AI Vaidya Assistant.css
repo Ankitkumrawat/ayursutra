@@ -1,0 +1,80 @@
+/* Chatbot Container */
+#chatbot {
+  width: 320px;
+  height: 450px;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, sans-serif;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+
+/* Header */
+#chat-header {
+  background: #2e7d32;
+  color: white;
+  padding: 12px;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* Body */
+#chat-body {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* Footer */
+#chat-footer {
+  display: flex;
+  border-top: 1px solid #ccc;
+}
+
+#chat-input {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  outline: none;
+}
+
+#send-btn {
+  padding: 10px 15px;
+  border: none;
+  background: #2e7d32;
+  color: white;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#send-btn:hover {
+  background: #1b5e20;
+}
+
+/* Messages */
+.message {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  max-width: 80%;
+  clear: both;
+}
+
+.user-msg {
+  background: #e0f2f1;
+  float: right;
+}
+
+.bot-msg {
+  background: #f1f8e9;
+  float: left;
+  color: #2e7d32;
+}

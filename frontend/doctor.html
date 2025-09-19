@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Dashboard - AyurSutra</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #3A6B35;
+      --secondary: #E3B448;
+      --light-bg: #f9f9f9;
+      --dark-text: #333;
+      --sidebar-width: 250px;
+      --card-bg: #fff;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+    body{display:flex;min-height:100vh;background:var(--light-bg);}
+    /* Sidebar */
+    .sidebar{
+      width:var(--sidebar-width);
+      background:var(--primary);
+      color:#fff;
+      position:fixed;top:0;left:0;bottom:0;
+      padding:2rem 1rem;
+      display:flex;flex-direction:column;
+      box-shadow:4px 0 15px rgba(0,0,0,0.1);
+    }
+    .sidebar h2{font-size:1.4rem;margin-bottom:2rem;text-align:center;color:var(--secondary);}
+    .sidebar a{
+      display:flex;align-items:center;gap:12px;
+      padding:0.8rem 1rem;border-radius:8px;
+      color:#fff;text-decoration:none;margin-bottom:0.8rem;
+      transition:background 0.3s;
+    }
+    .sidebar a:hover,.sidebar a.active{background:rgba(255,255,255,0.2);}
+    /* Main */
+    .main{margin-left:var(--sidebar-width);flex:1;padding:1.5rem;}
+    /* Topbar */
+    .topbar{
+      display:flex;justify-content:space-between;align-items:center;
+      background:#fff;padding:1rem 1.5rem;border-radius:12px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.05);margin-bottom:1.5rem;
+    }
+    .topbar h1{font-size:1.5rem;color:var(--primary);}
+    .user-info{display:flex;align-items:center;gap:12px;}
+    .user-info img{width:40px;height:40px;border-radius:50%;}
+    /* Sections */
+    .section{display:none;animation:fadeIn 0.5s ease;}
+    .section.active{display:block;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+    /* Dashboard Grid */
+    .dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem;}
+    .card{background:var(--card-bg);border-radius:12px;padding:1.5rem;box-shadow:0 4px 12px rgba(0,0,0,0.05);transition:transform 0.2s;}
+    .card:hover{transform:translateY(-4px);}
+    .card h3{font-size:1.2rem;margin-bottom:0.5rem;color:var(--primary);}
+    .card p{color:var(--dark-text);font-size:0.95rem;}
+    .stats{font-size:1.8rem;font-weight:600;color:var(--secondary);}
+    /* Tables */
+    table{width:100%;border-collapse:collapse;margin-top:1rem;}
+    th,td{border:1px solid #ddd;padding:0.8rem;text-align:left;font-size:0.9rem;}
+    th{background:var(--secondary);color:#fff;}
+    tr:nth-child(even){background:#f3f3f3;}
+    tr:hover{background:#e7f3ea;}
+    .btn{padding:6px 12px;border:none;border-radius:6px;cursor:pointer;font-size:0.85rem;}
+    .btn-primary{background:var(--primary);color:#fff;}
+    .btn-secondary{background:var(--secondary);color:#fff;}
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>AyurSutra</h2>
+    <a href="#" class="active" data-section="dashboard"><i class="fa-solid fa-house"></i> Dashboard</a>
+    <a href="#" data-section="patients"><i class="fa-solid fa-user-md"></i> My Patients</a>
+    <a href="#" data-section="appointments"><i class="fa-solid fa-calendar-check"></i> Appointments</a>
+    <a href="#" data-section="prescriptions"><i class="fa-solid fa-notes-medical"></i> Prescriptions</a>
+    <a href="#" data-section="reports"><i class="fa-solid fa-chart-line"></i> Reports</a>
+    <a href="#" data-section="settings"><i class="fa-solid fa-gear"></i> Settings</a>
+    <a href="login.html"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <h1>Doctor Dashboard</h1>
+      <div class="user-info">
+        <span>Dr. Sharma</span>
+        <img src="https://i.pravatar.cc/100?img=12" alt="Doctor">
+      </div>
+    </div>
+
+    <!-- Sections -->
+    <div id="dashboard" class="section active">
+      <div class="dashboard-grid">
+        <div class="card"><h3>Total Patients</h3><p class="stats">128</p></div>
+        <div class="card"><h3>Today's Appointments</h3><p class="stats">12</p></div>
+        <div class="card"><h3>Pending Reports</h3><p class="stats">5</p></div>
+        <div class="card"><h3>New Messages</h3><p class="stats">3</p></div>
+      </div>
+    </div>
+
+    <div id="patients" class="section">
+      <h2>My Patients</h2>
+      <table>
+        <tr><th>Name</th><th>Age</th><th>Condition</th><th>Action</th></tr>
+        <tr><td>Ramesh Kumar</td><td>34</td><td>Diabetes</td><td><button class="btn btn-primary">View</button></td></tr>
+        <tr><td>Anita Sharma</td><td>28</td><td>Asthma</td><td><button class="btn btn-primary">View</button></td></tr>
+      </table>
+    </div>
+
+    <div id="appointments" class="section">
+      <h2>Appointments</h2>
+      <table>
+        <tr><th>Patient</th><th>Date</th><th>Time</th><th>Status</th></tr>
+        <tr><td>Ramesh Kumar</td><td>20 Sept 2025</td><td>10:00 AM</td><td><button class="btn btn-secondary">Confirmed</button></td></tr>
+        <tr><td>Anita Sharma</td><td>21 Sept 2025</td><td>02:00 PM</td><td><button class="btn btn-secondary">Pending</button></td></tr>
+      </table>
+    </div>
+
+    <div id="prescriptions" class="section">
+      <h2>Prescriptions</h2>
+      <table>
+        <tr><th>Patient</th><th>Medicine</th><th>Dosage</th><th>Duration</th></tr>
+        <tr><td>Ramesh Kumar</td><td>Herbal Mix</td><td>2 times/day</td><td>15 days</td></tr>
+        <tr><td>Anita Sharma</td><td>Ashwagandha</td><td>1 time/day</td><td>10 days</td></tr>
+      </table>
+    </div>
+
+    <div id="reports" class="section">
+      <h2>Reports</h2>
+      <p>📊 Patient health progress and statistics will be displayed here.</p>
+    </div>
+
+    <div id="settings" class="section">
+      <h2>Settings</h2>
+      <p>⚙️ Customize your dashboard preferences here.</p>
+    </div>
+  </div>
+
+  <script>
+    // Sidebar navigation
+    const links = document.querySelectorAll('.sidebar a[data-section]');
+    const sections = document.querySelectorAll('.section');
+
+    links.forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        links.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+
+        sections.forEach(sec => sec.classList.remove('active'));
+        document.getElementById(link.dataset.section).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

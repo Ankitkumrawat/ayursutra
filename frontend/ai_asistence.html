@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Webhook Chat — AyurSutra</title>
+  <style>
+    /* Simple clean styles */
+    :root{--bg:#f6f7fb;--card:#fff;--accent:#2b6cb0;--muted:#65737e}
+    *{box-sizing:border-box}
+    body{background:linear-gradient(180deg,#eef2fb,var(--bg));font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;margin:0;padding:24px;display:flex;align-items:center;justify-content:center;height:100vh}
+    .chat-wrap{width:420px;max-width:96%;background:var(--card);border-radius:12px;box-shadow:0 8px 30px rgba(40,44,63,.08);overflow:hidden;display:flex;flex-direction:column}
+    .header{padding:16px 18px;border-bottom:1px solid #eef1f7;background:linear-gradient(90deg,#fff, #fbfdff);display:flex;gap:12px;align-items:center}
+    .title{font-weight:700;color:#0f1724}
+    .subtitle{font-size:12px;color:var(--muted);margin-left:auto}
+    .messages{padding:14px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,#fff,#fbfdff)}
+    .msg{max-width:78%;padding:10px 12px;border-radius:10px;line-height:1.35}
+    .msg.user{align-self:flex-end;background:linear-gradient(180deg,#2b6cb0,#1e4e8a);color:#fff;border-bottom-right-radius:4px}
+    .msg.bot{align-self:flex-start;background:#f1f6fb;color:#0f1724;border-bottom-left-radius:4px}
+    .input-area{display:flex;padding:12px;border-top:1px solid #eef1f7;gap:8px}
+    .input-area input{flex:1;padding:10px 12px;border-radius:8px;border:1px solid #dfe7f3;font-size:14px}
+    .input-area button{background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+    .small{font-size:12px;color:var(--muted);padding:6px 12px}
+    .hint{font-size:11px;color:#9aa6b3}
+    .error{color:#b00020;font-weight:600}
+  </style>
+</head>
+<body>
+
+  <div class="chat-wrap" role="application" aria-label="Webhook chat">
+    <div class="header">
+      <div>
+        <div class="title">AyurSutra Chat</div>
+        <div class="hint">Simple demo — frontend only (not recommended for production)</div>
+      </div>
+      <div class="subtitle">Demo</div>
+    </div>
+
+    <div id="messages" class="messages" aria-live="polite"></div>
+
+    <div class="input-area">
+      <input id="messageInput" type="text" placeholder="Type your message..." autocomplete="off" />
+      <button id="sendBtn">Send</button>
+    </div>
+
+    <div class="small" style="display:flex;justify-content:space-between;align-items:center">
+      <div>Local demo — frontend only</div>
+      <div id="status" class="hint">Ready</div>
+    </div>
+  </div>
+
+  <script>
+    // CONFIG (replace with your values for local testing only)
+    // Replace with your webhook URL, e.g. https://example.com/webhook
+    const WEBHOOK_URL = 'https://vortexislive92.app.n8n.cloud/webhook/hack';                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+
+    // If your webhook requires a Bearer token, set it here for local testing ONLY.
+    // NOTE: DO NOT put secrets on a public website.
+    const BEARER_TOKEN = 'REPLACE_WITH_BEARER_TOKEN';
+
+    // Append message to UI
+    function addMessage(text, who='bot') {
+      const messages = document.getElementById('messages');
+      const div = document.createElement('div');
+      div.className = 'msg ' + (who === 'user' ? 'user' : 'bot');
+      div.textContent = text;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function setStatus(text, isError=false) {
+      const el = document.getElementById('status');
+      el.textContent = text;
+      el.className = isError ? 'error' : 'hint';
+    }
+
+    async function callWebhook(userText) {
+      // Basic JSON payload — adapt to your webhook's required shape
+      const payload = {
+        message: userText,
+        // add extra context if your webhook expects it
+        meta: { source: 'frontend-demo' }
+      };
+
+      setStatus('Sending...');
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (BEARER_TOKEN && BEARER_TOKEN !== 'REPLACE_WITH_BEARER_TOKEN') {
+          headers['Authorization'] = 'Bearer ' + BEARER_TOKEN;
+        }
+
+        const resp = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload),
+        });
+
+        if (!resp.ok) {
+          const text = await resp.text();
+          throw new Error('HTTP ' + resp.status + ' — ' + text);
+        }
+
+        // Attempt to parse JSON response
+        const data = await resp.json();
+
+        // Heuristic: many webhooks return { reply: '...' } or { message: '...' }
+        let reply = '';
+        if (typeof data === 'string') reply = data;
+        else if (data.reply) reply = data.reply;
+        else if (data.message) reply = data.message;
+        else if (data.output) reply = JSON.stringify(data);
+        else reply = JSON.stringify(data);
+
+        setStatus('Received reply');
+        return reply;
+
+      } catch (err) {
+        setStatus('Error', true);
+        throw err;
+      }
+    }
+
+    // UI actions
+    (function () {
+      const input = document.getElementById('messageInput');
+      const send = document.getElementById('sendBtn');
+
+      async function sendMsg() {
+        const text = input.value.trim();
+        if (!text) return;
+        addMessage(text, 'user');
+        input.value = '';
+        setStatus('Waiting for response...');
+        try {
+          const reply = await callWebhook(text);
+          addMessage(reply, 'bot');
+        } catch (e) {
+          addMessage('⚠️ Failed to get reply: ' + (e.message || e), 'bot');
+          console.error(e);
+        } finally {
+          setStatus('Ready');
+        }
+      }
+
+      send.addEventListener('click', sendMsg);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') sendMsg();
+      });
+
+      // Example welcome message
+      addMessage('Namaste! Ask me about Panchakarma, appointments, or records.', 'bot');
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AyurSutra Login</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+    body {
+      display: flex; justify-content: center; align-items: center;
+      height: 100vh; background: #f8f7ec;
+    }
+
+    .container {
+      width: 400px; background: #fff;
+      padding: 30px; border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      text-align: center; animation: fadeIn 0.6s ease-in-out;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px);} to { opacity: 1; transform: translateY(0);} }
+
+    .logo {
+      font-size: 40px; color: #2f6d2f; margin-bottom: 10px;
+    }
+
+    h2 {
+      color: #2f6d2f; font-weight: 600; margin-bottom: 5px;
+    }
+
+    p.sub {
+      font-size: 14px; color: #666; margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: flex; justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      flex: 1; padding: 10px; cursor: pointer;
+      border-radius: 10px; margin: 0 5px;
+      background: #f1f1f1; transition: 0.3s; font-weight: 500;
+    }
+
+    .tab.active { background: #2f6d2f; color: #fff; }
+
+    .form-group { text-align: left; margin-bottom: 15px; }
+    .form-group label { font-size: 14px; color: #333; }
+    .form-group input {
+      width: 100%; padding: 10px; margin-top: 5px;
+      border-radius: 8px; border: 1px solid #ccc;
+      outline: none; transition: 0.3s;
+    }
+    .form-group input:focus {
+      border-color: #2f6d2f; box-shadow: 0 0 5px rgba(47,109,47,0.5);
+    }
+
+    .btn {
+      width: 100%; padding: 12px;
+      background: #2f6d2f; border: none;
+      border-radius: 10px; color: #fff;
+      font-size: 16px; cursor: pointer; transition: 0.3s;
+    }
+    .btn:hover { opacity: 0.9; }
+
+    .options {
+      display: flex; justify-content: space-between;
+      font-size: 13px; color: #555; margin: 10px 0;
+    }
+
+    .toggle-text {
+      margin-top: 15px; font-size: 14px; color: #444;
+    }
+    .toggle-text span {
+      color: #2f6d2f; font-weight: 600; cursor: pointer;
+    }
+
+    .icon {
+      font-size: 20px; margin-right: 8px; color: #2f6d2f;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">🌿</div>
+    <h2 id="formTitle">Patient Login</h2>
+    <p class="sub">Panchakarma Patient Management</p>
+
+    <!-- Category Tabs -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchCategory('Patient')">👤 Patient</div>
+<div 
+  class="tab" 
+  onclick="switchCategory('Doctor')" 
+  onmouseover="this.style.color='#27ae60'; this.style.backgroundColor='#e6f2e6'" 
+  onmouseout="this.style.color='#196f3d'; this.style.backgroundColor='#ffffff'" 
+  style="display:inline-block; padding:10px 20px; background:#ffffff; color:#196f3d; border-radius:6px; cursor:pointer; font-size:16px; font-weight:500;">
+  <a href="doctor.html" style="color:#168405; text-decoration:none; font-size:16px; font-weight:500;">Doctor</a>
+</div>
+
+
+
+      <div class="tab" onclick="switchCategory('Clinic')">🏥 Clinic</div>
+    </div>
+
+    <!-- Form -->
+    <form id="authForm">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" placeholder="you@example.com" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" placeholder="Enter your password" required>
+      </div>
+      <div class="options">
+        <label><input type="checkbox"> Remember Me</label>
+        <a href="#" style="color:#2f6d2f; text-decoration:none;">Forgot Password?</a>
+      </div>
+      
+       
+       <button 
+  type="submit" 
+  class="login-button" 
+  onclick="window.location.href='index.html'" 
+  style="background-color:#27ae60; color:white; padding:10px 20px; border:none; border-radius:6px; cursor:pointer; font-size:16px;">
+  Login
+</button>
+
+    </form>
+
+    <p class="toggle-text">
+      Don’t have an account? <span onclick="toggleForm()">Sign Up</span>
+    </p>
+  </div>
+
+  <script>
+    let isLogin = true;
+    let currentCategory = "Patient";
+
+    function switchCategory(category) {
+      currentCategory = category;
+      document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+      event.target.classList.add("active");
+      document.getElementById("formTitle").innerText = category + " " + (isLogin ? "Login" : "Signup");
+      document.querySelector(".btn").innerText = isLogin ? "Login" : "Sign Up";
+    }
+
+    function toggleForm() {
+      isLogin = !isLogin;
+      document.getElementById("formTitle").innerText = currentCategory + " " + (isLogin ? "Login" : "Signup");
+      document.querySelector(".btn").innerText = isLogin ? "Login" : "Sign Up";
+      document.querySelector(".toggle-text").innerHTML =
+        isLogin
+          ? 'Don’t have an account? <span onclick="toggleForm()">Sign Up</span>'
+          : 'Already have an account? <span onclick="toggleForm()">Login</span>';
+    }
+  </script>
+</body>
+</html>
